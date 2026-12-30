@@ -48,6 +48,23 @@ dialog::backdrop{background:#0008}
 #money label{display:flex;flex-direction:column;gap:4px;text-align:left;font-weight:700}
 select{width:100%;padding:15px;border:1px solid #9bb8ee;border-radius:14px;font-size:16px;background:#fff}
 #err{color:#E8333B}#err:empty{display:none}
+nav{z-index:6}
+:is(#sv,#ex):not([hidden])~nav{left:0;right:0;bottom:0;padding:2cqw 2%;background:#DCE9FF;border-radius:6cqw 6cqw 0 0}
+:is(#sv,#ex):not([hidden])~nav [aria-current] i{margin-top:-6cqw}
+#ex{position:absolute;inset:0;z-index:5}
+#ex>img{width:100%;height:100%;display:block}
+#ex>button,#ex>div,#ex>section,#ex>h1{position:absolute}
+h1{color:#fff;font-size:8cqw}
+#ex .card{background:#EDF3FF;border:1px solid #fff;border-radius:6cqw;box-shadow:0 1cqw 3cqw #5b93ff66;color:#0B3FB8;font-size:4.3cqw;font-weight:700;padding:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.card b{color:#06208C;font-size:7.5cqw}
+#ex section.card{justify-content:flex-start;align-items:stretch;padding:3cqw 4cqw}
+.card header{display:flex;justify-content:space-between;align-items:center;padding-bottom:2cqw;border-bottom:1px solid #c9dcff;font-size:4.8cqw}
+#addExp{background:#0B57E3;color:#fff;border-radius:3cqw;padding:2cqw 3cqw;font-size:3.5cqw}
+#exList{overflow-y:auto;flex:1}
+#expErr{color:#E8333B}
+.stack{display:flex;flex-direction:column;gap:12px}
+.stack label{display:flex;flex-direction:column;gap:4px;text-align:left;font-weight:700}
+#budgetHint{margin-top:.5cqw;padding:.8cqw 3cqw;border-radius:3cqw;background:#0B57E3;color:#fff;font-size:3cqw}
 </style></head><body>
 <div id="splash"><img src="splash.png" alt="Plan, save, achieve"></div>
 
@@ -64,11 +81,11 @@ select{width:100%;padding:15px;border:1px solid #9bb8ee;border-radius:14px;font-
 <button id="total" aria-label="Edit total" style="left:33.68%;top:25.47%;width:60.27%;height:6.23%;font-size:11cqw;color:#fff"><b></b></button>
 <button id="growth" aria-label="Open savings" style="left:82.31%;top:19.85%;width:11.07%;height:2.87%;font-size:3.8cqw;color:#fff"><b></b></button>
 <button id="monthly" aria-label="Open savings" style="left:19.52%;top:44.84%;width:28.77%;height:3.30%;font-size:4.6cqw;color:#06297A"><b></b></button>
-<button id="expense" aria-label="Edit expense" style="left:66.55%;top:44.84%;width:28.77%;height:3.30%;font-size:4.6cqw;color:#06297A"><b></b></button>
-<button id="salary" aria-label="Edit salary" style="left:20.66%;top:59.87%;width:28.20%;height:3.24%;font-size:4.6cqw;color:#06297A"><b></b></button>
+<button id="expense" aria-label="Open expenses" style="left:66.55%;top:44.84%;width:28.77%;height:3.30%;font-size:4.6cqw;color:#06297A"><b></b></button>
+<button id="salary" aria-label="Edit budget" style="left:20.66%;top:59.87%;width:28.20%;height:3.24%;font-size:4.6cqw;color:#06297A"><b></b></button>
 <div id="balance" style="left:67.01%;top:59.99%;width:29.22%;height:3.24%;font-size:4.6cqw;color:#0B73F0"><b></b></div>
 <div style="left:65.98%;top:41.66%;width:28.54%;font-size:3.4cqw;font-weight:700;line-height:1.25;text-align:left">Weekly Expense</div>
-<div style="left:21.23%;top:56.87%;width:26.26%;font-size:3.4cqw;font-weight:700;line-height:1.25;text-align:left">Weekly Salary</div>
+<div style="left:21.23%;top:56.87%;width:26.26%;font-size:3.4cqw;font-weight:700;line-height:1.25;text-align:left">Weekly Budget</div>
 <div style="left:67.47%;top:55.77%;width:27.40%;font-size:3.4cqw;font-weight:700;line-height:1.25;text-align:left">Weekly Available<br>Balance</div>
 <div id="hello" style="left:27%;top:5.2%;width:56%;color:#fff;font-size:5.4cqw;font-weight:700;overflow:hidden;text-overflow:ellipsis"></div>
 <section id="panel" hidden style="left:2.63%;top:15.39%;width:94.98%;height:69.03%"><h2 id="title"></h2><p id="info"></p><p id="who"></p><button class="main" id="rename">Change name</button></section>
@@ -81,6 +98,17 @@ select{width:100%;padding:15px;border:1px solid #9bb8ee;border-radius:14px;font-
 <button id="take" style="left:51%;top:43.8%;width:42.5%;height:4%;font-size:3.5cqw;border-radius:3cqw;background:#fff;color:#0B57E3;border:1px solid #0B57E3">Withdraw savings</button>
 <div id="banks" style="left:5.67%;top:29.8%;width:88.77%;height:13%;overflow-y:auto"></div>
 <div id="hist" style="left:6.11%;top:58.78%;width:87.90%;height:25.54%;overflow-y:auto"></div>
+</div>
+<div id="ex" hidden>
+<img src="expenses.png" alt="">
+<button id="exBack" aria-label="Back" style="left:5.45%;top:1.63%;width:10.36%;height:5.36%;border-radius:50%"></button>
+<h1 style="left:25%;top:1.9%;width:50%">Expenses</h1>
+<button class="card" id="exBudget" style="left:3.2%;top:11%;width:45.5%;height:11.4%">Weekly Budget<b></b><small id="budgetHint"></small></button>
+<div class="card" id="exSpent" style="left:52.2%;top:11%;width:45.5%;height:11.4%">Weekly Expense<b></b></div>
+<div class="card" id="exLeft" style="left:3.2%;top:24.2%;width:94.5%;height:11.4%">Available Balance<b></b></div>
+<section class="card" style="left:3.2%;top:37.2%;width:94.5%;height:47.2%">
+<header>Expense History<button id="addExp">+ Add expense</button></header>
+<div id="exList"></div></section>
 </div>
 <nav>
 <button><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg></i><span>Home</span></button>
@@ -98,6 +126,23 @@ select{width:100%;padding:15px;border:1px solid #9bb8ee;border-radius:14px;font-
 <p id="err" role="alert"></p>
 <button class="main" id="ok"></button>
 <button type="button" id="cancel">Cancel</button>
+</form></dialog>
+
+<dialog id="expBox"><form id="expForm" class="stack">
+<h3>Add expense</h3>
+<label>What was it for?<input id="expName" maxlength="30" autocomplete="off" required></label>
+<label>Amount (₱)<input id="expAmount" inputmode="decimal" autocomplete="off" required></label>
+<p id="expErr" role="alert"></p>
+<button class="main">Add expense</button>
+<button type="button" id="expCancel">Cancel</button>
+</form></dialog>
+
+<dialog id="budgetBox"><form id="budgetForm" class="stack">
+<h3>Weekly budget</h3>
+<label>Amount (₱)<input id="budgetAmount" inputmode="decimal" autocomplete="off"></label>
+<p id="budgetErr" role="alert" style="color:#E8333B"></p>
+<button class="main">Save budget</button>
+<button type="button" id="budgetCancel">Cancel</button>
 </form></dialog>
 
 <script>
@@ -122,7 +167,7 @@ function render() {
   $('login').hidden = !ready || !!(user && user.name);
   $('app').hidden = !ready || !(user && user.name);
   if (!user || !user.name) return;
-  data = {total: 0, monthly: 0, salary: 0, expense: 0, growth: 0, weekly: 0, banks: [], history: []};
+  data = {total: 0, monthly: 0, salary: 0, expense: 0, growth: 0, weekly: 0, banks: [], history: [], spent: []};
   try { Object.assign(data, JSON.parse(localStorage.getItem(key()))); } catch (e) {}
   // Clear sample salary and expense saved by the earlier version (once).
   if (!data.clean) {
@@ -143,6 +188,7 @@ function render() {
   data.monthly = month.reduce((s, x) => s + Math.round(x.a * 100), 0) / 100;
   const before = data.total - data.monthly;
   data.growth = before > 0 ? Math.round(data.monthly / before * 100) : 0;
+  data.expense = weekTotal(data.spent, now);
   for (const k of ['total', 'monthly', 'salary', 'expense']) $(k).querySelector('b').textContent = peso(data[k]);
   $('balance').querySelector('b').textContent = peso(data.salary - data.expense);
   $('growth').querySelector('b').textContent = (data.growth > 0 ? '+' : '') + data.growth + '%';
@@ -167,17 +213,35 @@ function render() {
     if (b) row.querySelector('small').prepend(b + ' · ');
     return row;
   }));
+  $('exBudget').querySelector('b').textContent = peso(data.salary);
+  $('budgetHint').textContent = data.salary ? '✎ Edit' : '✎ Enter amount';
+  $('exSpent').querySelector('b').textContent = peso(data.expense);
+  $('exLeft').querySelector('b').textContent = peso((Math.round(data.salary * 100) - Math.round(data.expense * 100)) / 100);
+  $('exList').replaceChildren(...data.spent.map((x, i) => {
+    const row = document.createElement('div');
+    row.className = 'row out';
+    row.innerHTML = `<i>−</i><span><u></u><small></small></span><em>- ${peso(x.a)}</em><button aria-label="Delete expense">✕</button>`;
+    row.querySelector('u').textContent = x.name;
+    row.querySelector('u').style.textDecoration = 'none';
+    row.querySelector('small').textContent = new Date(x.t).toLocaleString('en-US', {month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'});
+    row.querySelector('button').onclick = () => {
+      if (!confirm('Delete ' + x.name + '?')) return;
+      data.spent.splice(i, 1);
+      saveData();
+    };
+    return row;
+  }));
+  if (!data.spent.length) $('exList').innerHTML = '<p class="empty">No expenses yet. Tap “+ Add expense” to start.</p>';
   $('who').textContent = user.name;
   $('hello').textContent = 'Hi, ' + user.name + '!';
 }
 
 function show(tab) {
-  $('panel').hidden = tab === 'Home' || tab === 'Savings';
+  $('panel').hidden = tab !== 'Profile';
+  $('ex').hidden = tab !== 'Expenses';
   $('sv').hidden = tab !== 'Savings';
+  document.querySelectorAll('nav button').forEach(b => b.textContent === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $('title').textContent = tab;
-  const rows = {Savings: [['Total savings', 'total'], ['Monthly savings', 'monthly']],
-    Expenses: [['Weekly expense', 'expense'], ['Weekly salary', 'salary'], ['Available balance', 'balance']]}[tab] || [];
-  $('info').textContent = rows.map(([label, k]) => label + ': ' + $(k).textContent).join('\n');
   $('who').hidden = $('rename').hidden = tab !== 'Profile';
 }
 
@@ -193,15 +257,36 @@ $('login').onsubmit = e => {
   if (name) { saveName(name); show('Home'); }
 };
 
-['expense', 'salary'].forEach(k => $(k).onclick = () => {
-  const input = prompt('New amount', data[k] || '');
-  if (input === null) return;
-  const n = Number(input.replace(/,/g, ''));
-  if (!Number.isFinite(n) || n < 0) return alert('Enter a positive number.');
-  data[k] = n;
-  localStorage.setItem(key(), JSON.stringify(data));
-  render();
-});
+const saveData = () => { localStorage.setItem(key(), JSON.stringify(data)); render(); };
+function setBudget() {
+  $('budgetAmount').value = data.salary || '';
+  $('budgetErr').textContent = '';
+  $('budgetBox').showModal();
+}
+$('budgetCancel').onclick = () => $('budgetBox').close();
+$('budgetForm').onsubmit = e => {
+  e.preventDefault();
+  const raw = $('budgetAmount').value.replace(/[₱,\s]/g, '');
+  const n = Math.round(Number(raw) * 100) / 100;
+  if (!raw || !Number.isFinite(n) || n < 0) return $('budgetErr').textContent = 'Enter a valid amount.';
+  data.salary = n;
+  $('budgetBox').close();
+  saveData();
+};
+$('salary').onclick = $('exBudget').onclick = setBudget;
+$('expense').onclick = () => show('Expenses');
+$('exBack').onclick = () => show('Home');
+$('addExp').onclick = () => { $('expForm').reset(); $('expErr').textContent = ''; $('expBox').showModal(); };
+$('expCancel').onclick = () => $('expBox').close();
+$('expForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('expName').value.trim();
+  const n = Math.round(Number($('expAmount').value.replace(/,/g, '')) * 100) / 100;
+  if (!name || !Number.isFinite(n) || n <= 0) return $('expErr').textContent = 'Enter a name and an amount above 0.';
+  data.spent.unshift({name, a: n, t: Date.now()});
+  $('expBox').close();
+  saveData();
+};
 
 const ask = (title, value) => {
   const input = prompt(title, value);
