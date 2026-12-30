@@ -42,6 +42,12 @@ nav [aria-current] i::before{content:"";position:absolute;bottom:105%;left:50%;w
 .row span{flex:1}.row small{display:block;font-weight:400;color:#5A6794;font-size:3cqw}
 .row em{font-style:normal;color:#0B66F0}
 .row.out i{background:#FF4D4F}.row.out em{color:#E8333B}
+dialog{margin:auto;width:min(90vw,360px);border:0;border-radius:18px;padding:22px;color:#06297A}
+dialog::backdrop{background:#0008}
+#money{display:flex;flex-direction:column;gap:12px}
+#money label{display:flex;flex-direction:column;gap:4px;text-align:left;font-weight:700}
+select{width:100%;padding:15px;border:1px solid #9bb8ee;border-radius:14px;font-size:16px;background:#fff}
+#err{color:#E8333B}#err:empty{display:none}
 </style></head><body>
 <div id="splash"><img src="splash.png" alt="Plan, save, achieve"></div>
 
@@ -71,8 +77,9 @@ nav [aria-current] i::before{content:"";position:absolute;bottom:105%;left:50%;w
 <button id="back" style="left:5.45%;top:1.63%;width:10.36%;height:5.36%;border-radius:50%"></button>
 <div id="svTotal" style="left:4.2%;top:16.1%;width:44%;height:4.6%;font-size:7.5cqw;text-align:center;color:#06208C"></div>
 <div id="weekly" style="left:52.6%;top:16.1%;width:44%;height:4.6%;font-size:7.5cqw;text-align:center;color:#06208C"></div>
-<button id="addBank" style="left:66%;top:25%;width:28%;height:3.6%;font-size:3.5cqw;border-radius:3cqw;background:#0B57E3;color:#fff">+ Add bank</button>
-<div id="banks" style="left:5.67%;top:29.8%;width:88.77%;height:18.7%;overflow-y:auto"></div>
+<button id="add" style="left:6.5%;top:43.8%;width:42.5%;height:4%;font-size:3.5cqw;border-radius:3cqw;background:#0B57E3;color:#fff">Add savings</button>
+<button id="take" style="left:51%;top:43.8%;width:42.5%;height:4%;font-size:3.5cqw;border-radius:3cqw;background:#fff;color:#0B57E3;border:1px solid #0B57E3">Withdraw savings</button>
+<div id="banks" style="left:5.67%;top:29.8%;width:88.77%;height:13%;overflow-y:auto"></div>
 <div id="hist" style="left:6.11%;top:58.78%;width:87.90%;height:25.54%;overflow-y:auto"></div>
 </div>
 <nav>
@@ -81,6 +88,17 @@ nav [aria-current] i::before{content:"";position:absolute;bottom:105%;left:50%;w
 <button><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2zM8 7v2h8V7zm0 5v2h8v-2z"/></svg></i><span>Expenses</span></button>
 <button><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="5"/><path d="M3 22c0-12 18-12 18 0z"/></svg></i><span>Profile</span></button>
 </nav></div></div>
+
+<dialog id="box"><form id="money">
+<h3 id="boxTitle"></h3>
+<label id="nameRow">Bank name<input id="bankName" maxlength="24" list="known" autocomplete="off"></label>
+<datalist id="known"></datalist>
+<label id="pickRow">Bank<select id="pick"></select></label>
+<label>Amount (₱)<input id="amount" inputmode="decimal" autocomplete="off"></label>
+<p id="err" role="alert"></p>
+<button class="main" id="ok"></button>
+<button type="button" id="cancel">Cancel</button>
+</form></dialog>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -140,7 +158,7 @@ function render() {
     row.lastChild.onclick = () => removeBank(i);
     return row;
   }));
-  if (!data.banks.length) $('banks').innerHTML = '<p class="empty">No banks yet. Tap “+ Add bank” to add one.</p>';
+  if (!data.banks.length) $('banks').innerHTML = '<p class="empty">No banks yet. Tap “Add savings” to start.</p>';
   $('hist').replaceChildren(...data.history.map(({a, t, b}) => {
     const row = document.createElement('div');
     row.className = a < 0 ? 'row out' : 'row';
@@ -200,14 +218,42 @@ function commit(change, bank) {
   localStorage.setItem(key(), JSON.stringify(data));
   render();
 }
-$('addBank').onclick = () => {
-  const name = (prompt('Bank name') || '').trim().slice(0, 24);
-  if (!name) return;
-  if (data.banks.some(b => b.name.toLowerCase() === name.toLowerCase())) return alert('That bank is already listed.');
-  const amount = ask('Amount in ' + name, '');
-  if (amount === null) return;
-  data.banks.push({name, amount});
-  commit(amount, name);
+let taking = false;
+function openBox(withdraw) {
+  if (withdraw && !data.banks.some(b => b.amount > 0)) return alert('No savings to withdraw yet.');
+  taking = withdraw;
+  $('money').reset();
+  $('err').textContent = '';
+  $('boxTitle').textContent = $('ok').textContent = withdraw ? 'Withdraw savings' : 'Add savings';
+  $('nameRow').hidden = withdraw;
+  $('pickRow').hidden = !withdraw;
+  $('pick').replaceChildren(...data.banks.map((b, i) => new Option(b.name + ' (' + peso(b.amount) + ')', i)).filter((o, i) => data.banks[i].amount > 0));
+  $('known').replaceChildren(...data.banks.map(b => new Option(b.name)));
+  $('box').showModal();
+}
+$('add').onclick = () => openBox(false);
+$('take').onclick = () => openBox(true);
+$('cancel').onclick = () => $('box').close();
+$('money').onsubmit = e => {
+  e.preventDefault();
+  const fail = text => { $('err').textContent = text; };
+  const raw = $('amount').value.replace(/,/g, '').trim();
+  const n = Math.round(Number(raw) * 100) / 100;
+  if (!raw || !Number.isFinite(n) || n <= 0) return fail('Enter an amount above 0.');
+  let bank;
+  if (taking) {
+    bank = data.banks[$('pick').value];
+    if (n > bank.amount) return fail('You only have ' + peso(bank.amount) + ' in ' + bank.name + '.');
+  } else {
+    const name = $('bankName').value.trim();
+    if (!name) return fail('Enter the bank name.');
+    bank = data.banks.find(b => b.name.toLowerCase() === name.toLowerCase());
+    if (!bank) data.banks.push(bank = {name, amount: 0});
+  }
+  const change = taking ? -n : n;
+  bank.amount = Math.round((bank.amount + change) * 100) / 100;
+  $('box').close();
+  commit(change, bank.name);
 };
 function editBank(i) {
   const b = data.banks[i], n = ask('New ' + b.name + ' balance', b.amount);
