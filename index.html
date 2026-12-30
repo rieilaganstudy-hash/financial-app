@@ -15,118 +15,106 @@ body{background:#DCE9FF;color:#06297A;text-align:center}
 input{width:100%;padding:15px;border:1px solid #9bb8ee;border-radius:14px;font-size:16px}
 button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
 .main{background:#0B57E3;color:#fff;padding:16px;border-radius:14px;font-weight:700;width:100%}
-header{background:#06297A;color:#fff;display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
-header img{width:44px;border-radius:10px}
-main{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 16px 100px;max-width:520px;margin:auto}
-.card{background:#fff;border-radius:18px;padding:18px 8px}
-.card b{display:block;font-size:20px;margin-top:6px}
-.wide{grid-column:1/-1}
-#total{background:#0B57E3;color:#fff;padding:28px 8px}#total b{font-size:36px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
-nav button{flex:1;padding:8px}nav [aria-current]{font-weight:800;color:#0B57E3;text-decoration:underline #FFC857 3px;text-underline-offset:6px}
+#app{min-height:100dvh;background:#8fb8ff;display:flex;justify-content:center;align-items:center}
+#screen{position:relative;width:min(100vw,calc(100dvh*876/1637));aspect-ratio:876/1637;container-type:inline-size}
+#screen>img{width:100%;height:100%;display:block}
+#screen>button,#screen>div,nav button,#panel{position:absolute;padding:0;white-space:nowrap}
+#screen b{font-weight:800}
+.hot{color:transparent;border-radius:30%}
+#panel{background:#fff;border-radius:18px;padding:24px;white-space:normal;display:flex;flex-direction:column;justify-content:center;gap:16px}
+#info{white-space:pre-line;line-height:2}
 </style></head><body>
 <div id="splash"><img src="splash.png" alt="Plan, save, achieve"></div>
 
 <form id="login" hidden>
   <img class="logo" src="icon.png" alt="">
-  <h2 id="heading">Welcome back</h2>
-  <input id="email" type="email" placeholder="Email" autocomplete="email" required>
-  <input id="pass" type="password" placeholder="Password" minlength="6" autocomplete="current-password" required>
-  <p id="error" role="alert"></p>
-  <button class="main" id="go">Log in</button>
-  <button type="button" id="switch">Create an account</button>
-  <small id="demo">Demo mode: passwords are not checked.</small>
+  <h2>What should we call you?</h2>
+  <input id="name" placeholder="Your name" autocomplete="given-name" maxlength="20" required>
+  <button class="main">Continue</button>
 </form>
 
-<div id="app" hidden>
-  <header><img src="icon.png" alt=""><h2 id="title">Home</h2></header>
-  <main>
-    <button class="card wide" id="total" data-tabs="Home Savings">Total savings<b></b></button>
-    <button class="card" id="monthly" data-tabs="Home Savings">Monthly savings<b></b></button>
-    <button class="card" id="expense" data-tabs="Home Expenses">Biweekly expense<b></b></button>
-    <button class="card" id="salary" data-tabs="Home Expenses">Biweekly salary<b></b></button>
-    <div class="card" id="balance" data-tabs="Home Expenses">Biweekly available balance<b></b></div>
-    <h3 class="wide" data-tabs="Home"><i>Small steps, big savings!</i></h3>
-    <p class="wide" data-tabs="Home Savings Expenses">Tap an amount to change it.</p>
-    <p class="wide" data-tabs="Profile" id="who"></p>
-    <button class="main wide" data-tabs="Profile" id="logout">Log out</button>
-  </main>
-  <nav><button>Savings</button><button>Expenses</button><button>Home</button><button>Profile</button></nav>
-</div>
+<div id="app" hidden><div id="screen">
+<img src="home.png" alt="Savings dashboard">
+<button id="total" aria-label="Edit total" style="left:33.68%;top:25.47%;width:60.27%;height:6.23%;font-size:11cqw;color:#fff"><b></b></button>
+<button id="growth" aria-label="Edit growth" style="left:82.31%;top:19.85%;width:11.07%;height:2.87%;font-size:3.8cqw;color:#fff"><b></b></button>
+<button id="monthly" aria-label="Edit monthly" style="left:19.52%;top:44.84%;width:28.77%;height:3.30%;font-size:4.6cqw;color:#06297A"><b></b></button>
+<button id="expense" aria-label="Edit expense" style="left:66.55%;top:44.84%;width:28.77%;height:3.30%;font-size:4.6cqw;color:#06297A"><b></b></button>
+<button id="salary" aria-label="Edit salary" style="left:20.66%;top:59.87%;width:28.20%;height:3.24%;font-size:4.6cqw;color:#06297A"><b></b></button>
+<div id="balance" style="left:67.01%;top:59.99%;width:29.22%;height:3.24%;font-size:4.6cqw;color:#0B73F0"><b></b></div>
+<button class="hot" id="bell" aria-label="Notifications" style="left:84.82%;top:4.09%;width:9.70%;height:5.50%"></button>
+<div style="left:65.98%;top:41.66%;width:28.54%;font-size:3.4cqw;font-weight:700;line-height:1.25;text-align:left">Weekly Expense</div>
+<div style="left:21.23%;top:56.87%;width:26.26%;font-size:3.4cqw;font-weight:700;line-height:1.25;text-align:left">Weekly Salary</div>
+<div style="left:67.47%;top:55.77%;width:27.40%;font-size:3.4cqw;font-weight:700;line-height:1.25;text-align:left">Weekly Available<br>Balance</div>
+<div id="hello" style="left:27%;top:5.2%;width:56%;color:#fff;font-size:5.4cqw;font-weight:700;overflow:hidden;text-overflow:ellipsis"></div>
+<section id="panel" hidden style="left:2.63%;top:15.39%;width:94.98%;height:69.03%"><h2 id="title"></h2><p id="info"></p><p id="who"></p><button class="main" id="rename">Change name</button></section>
+<nav>
+<button class="hot" style="left:3.77%;top:86.56%;width:20.55%;height:11.30%">Home</button>
+<button class="hot" style="left:29.45%;top:87.17%;width:18.26%;height:10.08%">Savings</button>
+<button class="hot" style="left:54.57%;top:87.17%;width:18.26%;height:10.08%">Expenses</button>
+<button class="hot" style="left:78.54%;top:87.17%;width:17.12%;height:10.08%">Profile</button>
+</nav></div></div>
 
 <script>
-// Paste your Firebase "Web API Key" between the quotes for real accounts.
-const API_KEY = '';
-
 const $ = id => document.getElementById(id);
-let user = null, data, isNew = false, ready = false;
+let user = null, data, ready = false;
 try { user = JSON.parse(localStorage.getItem('user')); } catch (e) {}
 const peso = n => (n < 0 ? '-₱' : '₱') + Math.abs(n).toLocaleString('en-PH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
+// Keeps amounts saved by the earlier login version.
+const key = () => user.id ? 'data:' + user.id : 'data';
+
 function render() {
   $('splash').hidden = ready;
-  $('login').hidden = !ready || !!user;
-  $('app').hidden = !ready || !user;
-  if (!user) return;
-  data = {total: 0, monthly: 0, salary: 0, expense: 0};
-  try { Object.assign(data, JSON.parse(localStorage.getItem('data:' + user.id))); } catch (e) {}
+  $('login').hidden = !ready || !!(user && user.name);
+  $('app').hidden = !ready || !(user && user.name);
+  if (!user || !user.name) return;
+  data = {total: 12500, monthly: 2500, salary: 8000, expense: 3200, growth: 8};
+  try { Object.assign(data, JSON.parse(localStorage.getItem(key()))); } catch (e) {}
   for (const k in data) $(k).querySelector('b').textContent = peso(data[k]);
   $('balance').querySelector('b').textContent = peso(data.salary - data.expense);
-  $('who').textContent = user.email;
+  $('growth').querySelector('b').textContent = '+' + data.growth + '%';
+  $('who').textContent = user.name;
+  $('hello').textContent = 'Hi, ' + user.name + '!';
 }
 
 function show(tab) {
+  $('panel').hidden = tab === 'Home';
   $('title').textContent = tab;
-  document.querySelectorAll('[data-tabs]').forEach(el => el.hidden = !el.dataset.tabs.includes(tab));
-  document.querySelectorAll('nav button').forEach(b =>
-    b.textContent === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  const rows = {Savings: [['Total savings', 'total'], ['Monthly savings', 'monthly']],
+    Expenses: [['Weekly expense', 'expense'], ['Weekly salary', 'salary'], ['Available balance', 'balance']]}[tab] || [];
+  $('info').textContent = rows.map(([label, k]) => label + ': ' + $(k).textContent).join('\n');
+  $('who').hidden = $('rename').hidden = tab !== 'Profile';
 }
 
-$('login').onsubmit = async e => {
+function saveName(name) {
+  user = {...user, name};
+  localStorage.setItem('user', JSON.stringify(user));
+  render();
+}
+
+$('login').onsubmit = e => {
   e.preventDefault();
-  const email = $('email').value.trim().toLowerCase(), password = $('pass').value;
-  $('error').textContent = ''; $('go').disabled = true;
-  try {
-    let id = email;
-    if (API_KEY) {
-      const res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:' +
-        (isNew ? 'signUp' : 'signInWithPassword') + '?key=' + API_KEY, {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({email, password, returnSecureToken: true})
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error.message.replace(/_/g, ' ').toLowerCase());
-      id = json.localId;
-    }
-    user = {id, email};
-    localStorage.setItem('user', JSON.stringify(user));
-    $('pass').value = '';
-    render(); show('Home');
-  } catch (err) { $('error').textContent = err.message; }
-  $('go').disabled = false;
+  const name = $('name').value.trim();
+  if (name) { saveName(name); show('Home'); }
 };
 
-$('switch').onclick = () => {
-  isNew = !isNew;
-  $('heading').textContent = isNew ? 'Create your account' : 'Welcome back';
-  $('go').textContent = isNew ? 'Sign up' : 'Log in';
-  $('switch').textContent = isNew ? 'I already have an account' : 'Create an account';
-};
-
-['total', 'monthly', 'expense', 'salary'].forEach(k => $(k).onclick = () => {
+['total', 'monthly', 'expense', 'salary', 'growth'].forEach(k => $(k).onclick = () => {
   const input = prompt('New amount', data[k] || '');
   if (input === null) return;
   const n = Number(input.replace(/,/g, ''));
   if (!Number.isFinite(n) || n < 0) return alert('Enter a positive number.');
   data[k] = n;
-  localStorage.setItem('data:' + user.id, JSON.stringify(data));
+  localStorage.setItem(key(), JSON.stringify(data));
   render();
 });
 
-$('logout').onclick = () => { localStorage.removeItem('user'); user = null; render(); };
+$('rename').onclick = () => {
+  const name = (prompt('What should we call you?', user.name) || '').trim().slice(0, 20);
+  if (name) { saveName(name); show('Profile'); }
+};
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.textContent));
 
-$('demo').hidden = !!API_KEY;
+$('bell').onclick = () => alert('No notifications yet.');
 show('Home'); render();
 setTimeout(() => { ready = true; render(); }, 2500);
 </script></body></html>
