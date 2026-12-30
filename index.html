@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Savings Planner</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#06297A">
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
+body{background:#DCE9FF;color:#06297A;text-align:center}
+[hidden]{display:none!important}
+#splash{position:fixed;inset:0;background:#052882;z-index:9}
+#splash img{width:100%;height:100%;object-fit:contain}
+#login{min-height:100dvh;background:#06297A;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px;max-width:480px;margin:auto}
+.logo{width:130px;border-radius:30px;align-self:center}
+input{width:100%;padding:15px;border:1px solid #9bb8ee;border-radius:14px;font-size:16px}
+button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
+.main{background:#0B57E3;color:#fff;padding:16px;border-radius:14px;font-weight:700;width:100%}
+header{background:#06297A;color:#fff;display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+header img{width:44px;border-radius:10px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 16px 100px;max-width:520px;margin:auto}
+.card{background:#fff;border-radius:18px;padding:18px 8px}
+.card b{display:block;font-size:20px;margin-top:6px}
+.wide{grid-column:1/-1}
+#total{background:#0B57E3;color:#fff;padding:28px 8px}#total b{font-size:36px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;padding:8px}nav [aria-current]{font-weight:800;color:#0B57E3;text-decoration:underline #FFC857 3px;text-underline-offset:6px}
+</style></head><body>
+<div id="splash"><img src="splash.png" alt="Plan, save, achieve"></div>
+
+<form id="login" hidden>
+  <img class="logo" src="icon.png" alt="">
+  <h2 id="heading">Welcome back</h2>
+  <input id="email" type="email" placeholder="Email" autocomplete="email" required>
+  <input id="pass" type="password" placeholder="Password" minlength="6" autocomplete="current-password" required>
+  <p id="error" role="alert"></p>
+  <button class="main" id="go">Log in</button>
+  <button type="button" id="switch">Create an account</button>
+  <small id="demo">Demo mode: passwords are not checked.</small>
+</form>
+
+<div id="app" hidden>
+  <header><img src="icon.png" alt=""><h2 id="title">Home</h2></header>
+  <main>
+    <button class="card wide" id="total" data-tabs="Home Savings">Total savings<b></b></button>
+    <button class="card" id="monthly" data-tabs="Home Savings">Monthly savings<b></b></button>
+    <button class="card" id="expense" data-tabs="Home Expenses">Biweekly expense<b></b></button>
+    <button class="card" id="salary" data-tabs="Home Expenses">Biweekly salary<b></b></button>
+    <div class="card" id="balance" data-tabs="Home Expenses">Biweekly available balance<b></b></div>
+    <h3 class="wide" data-tabs="Home"><i>Small steps, big savings!</i></h3>
+    <p class="wide" data-tabs="Home Savings Expenses">Tap an amount to change it.</p>
+    <p class="wide" data-tabs="Profile" id="who"></p>
+    <button class="main wide" data-tabs="Profile" id="logout">Log out</button>
+  </main>
+  <nav><button>Savings</button><button>Expenses</button><button>Home</button><button>Profile</button></nav>
+</div>
+
+<script>
+// Paste your Firebase "Web API Key" between the quotes for real accounts.
+const API_KEY = '';
+
+const $ = id => document.getElementById(id);
+let user = null, data, isNew = false, ready = false;
+try { user = JSON.parse(localStorage.getItem('user')); } catch (e) {}
+const peso = n => (n < 0 ? '-₱' : '₱') + Math.abs(n).toLocaleString('en-PH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+function render() {
+  $('splash').hidden = ready;
+  $('login').hidden = !ready || !!user;
+  $('app').hidden = !ready || !user;
+  if (!user) return;
+  data = {total: 0, monthly: 0, salary: 0, expense: 0};
+  try { Object.assign(data, JSON.parse(localStorage.getItem('data:' + user.id))); } catch (e) {}
+  for (const k in data) $(k).querySelector('b').textContent = peso(data[k]);
+  $('balance').querySelector('b').textContent = peso(data.salary - data.expense);
+  $('who').textContent = user.email;
+}
+
+function show(tab) {
+  $('title').textContent = tab;
+  document.querySelectorAll('[data-tabs]').forEach(el => el.hidden = !el.dataset.tabs.includes(tab));
+  document.querySelectorAll('nav button').forEach(b =>
+    b.textContent === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+}
+
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const email = $('email').value.trim().toLowerCase(), password = $('pass').value;
+  $('error').textContent = ''; $('go').disabled = true;
+  try {
+    let id = email;
+    if (API_KEY) {
+      const res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:' +
+        (isNew ? 'signUp' : 'signInWithPassword') + '?key=' + API_KEY, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email, password, returnSecureToken: true})
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error.message.replace(/_/g, ' ').toLowerCase());
+      id = json.localId;
+    }
+    user = {id, email};
+    localStorage.setItem('user', JSON.stringify(user));
+    $('pass').value = '';
+    render(); show('Home');
+  } catch (err) { $('error').textContent = err.message; }
+  $('go').disabled = false;
+};
+
+$('switch').onclick = () => {
+  isNew = !isNew;
+  $('heading').textContent = isNew ? 'Create your account' : 'Welcome back';
+  $('go').textContent = isNew ? 'Sign up' : 'Log in';
+  $('switch').textContent = isNew ? 'I already have an account' : 'Create an account';
+};
+
+['total', 'monthly', 'expense', 'salary'].forEach(k => $(k).onclick = () => {
+  const input = prompt('New amount', data[k] || '');
+  if (input === null) return;
+  const n = Number(input.replace(/,/g, ''));
+  if (!Number.isFinite(n) || n < 0) return alert('Enter a positive number.');
+  data[k] = n;
+  localStorage.setItem('data:' + user.id, JSON.stringify(data));
+  render();
+});
+
+$('logout').onclick = () => { localStorage.removeItem('user'); user = null; render(); };
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.textContent));
+
+$('demo').hidden = !!API_KEY;
+show('Home'); render();
+setTimeout(() => { ready = true; render(); }, 2500);
+</script></body></html>
