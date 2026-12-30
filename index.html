@@ -33,6 +33,10 @@ nav [aria-current] i::before{content:"";position:absolute;bottom:105%;left:50%;w
 #sv{position:absolute;inset:0;z-index:5;font-weight:800}
 #sv>img{width:100%;height:100%;display:block}
 #sv>button,#sv>div{position:absolute;padding:0;white-space:nowrap}
+.bank{display:flex;margin-bottom:1cqw;background:#fff9;border:1px solid #cfe0ff;border-radius:4cqw;color:#0645C8;font-size:4.2cqw}
+.bank button{display:flex;justify-content:space-between;gap:3cqw;padding:3cqw 4cqw;font-weight:800}
+.bank button:first-child{flex:1;min-width:0}.bank span{overflow:hidden;text-overflow:ellipsis}
+.empty{padding:9cqw 4cqw;font-size:3.6cqw;font-weight:400;color:#5A6794;white-space:normal}
 .row{display:flex;align-items:center;gap:3cqw;height:12.2cqw;padding:0 1cqw;border-bottom:1px solid #c9dcff;text-align:left;font-size:3.5cqw;color:#06297A}
 .row i{width:7cqw;height:7cqw;border-radius:50%;background:#0B66F0;color:#fff;font:700 6cqw/7cqw system-ui;text-align:center}
 .row span{flex:1}.row small{display:block;font-weight:400;color:#5A6794;font-size:3cqw}
@@ -50,6 +54,7 @@ nav [aria-current] i::before{content:"";position:absolute;bottom:105%;left:50%;w
 
 <div id="app" hidden><div id="screen">
 <img src="home.png" alt="Savings dashboard">
+<button id="pig" aria-label="Open savings" style="left:4%;top:18%;width:29%;height:17%;background:none"></button>
 <button id="total" aria-label="Edit total" style="left:33.68%;top:25.47%;width:60.27%;height:6.23%;font-size:11cqw;color:#fff"><b></b></button>
 <button id="growth" aria-label="Edit growth" style="left:82.31%;top:19.85%;width:11.07%;height:2.87%;font-size:3.8cqw;color:#fff"><b></b></button>
 <button id="monthly" aria-label="Edit monthly" style="left:19.52%;top:44.84%;width:28.77%;height:3.30%;font-size:4.6cqw;color:#06297A"><b></b></button>
@@ -64,11 +69,10 @@ nav [aria-current] i::before{content:"";position:absolute;bottom:105%;left:50%;w
 <div id="sv" hidden>
 <img src="savings.png" alt="Savings">
 <button id="back" style="left:5.45%;top:1.63%;width:10.36%;height:5.36%;border-radius:50%"></button>
-<div id="svTotal" style="left:25.08%;top:16.68%;width:23.99%;height:3.03%;font-size:4.3cqw"></div>
-<button id="weekly" style="left:69.79%;top:16.68%;width:25.08%;height:3.03%;font-size:4.3cqw;text-align:left"></button>
-<button id="bank0" style="left:5.67%;top:30.32%;width:88.77%;height:5.66%;font-size:4.2cqw;color:#0645C8;text-align:right;padding-right:2cqw"><b></b></button>
-<button id="bank1" style="left:5.67%;top:37.03%;width:88.77%;height:5.66%;font-size:4.2cqw;color:#0645C8;text-align:right;padding-right:2cqw"><b></b></button>
-<button id="bank2" style="left:5.67%;top:43.73%;width:88.77%;height:5.66%;font-size:4.2cqw;color:#0645C8;text-align:right;padding-right:2cqw"><b></b></button>
+<div id="svTotal" style="left:4.2%;top:16.1%;width:44%;height:4.6%;font-size:7.5cqw;text-align:center;color:#06208C"></div>
+<button id="weekly" style="left:52.6%;top:16.1%;width:44%;height:4.6%;font-size:7.5cqw;text-align:center;color:#06208C"></button>
+<button id="addBank" style="left:66%;top:25%;width:28%;height:3.6%;font-size:3.5cqw;border-radius:3cqw;background:#0B57E3;color:#fff">+ Add bank</button>
+<div id="banks" style="left:5.67%;top:29.8%;width:88.77%;height:18.7%;overflow-y:auto"></div>
 <div id="hist" style="left:6.11%;top:58.78%;width:87.90%;height:25.54%;overflow-y:auto"></div>
 </div>
 <nav>
@@ -92,21 +96,38 @@ function render() {
   $('login').hidden = !ready || !!(user && user.name);
   $('app').hidden = !ready || !(user && user.name);
   if (!user || !user.name) return;
-  data = {total: 12500, monthly: 2500, salary: 8000, expense: 3200, growth: 8, weekly: 750, banks: [2000, 1500, 1750]};
-  data.history = [[500, '2025-06-22T20:30'], [-200, '2025-06-20T17:15'], [1000, '2025-06-15T09:10'], [750, '2025-06-12T19:45']].map(([a, t]) => ({a, t, sample: true}));
+  data = {total: 12500, monthly: 2500, salary: 8000, expense: 3200, growth: 8, weekly: 0, banks: [], history: []};
   try { Object.assign(data, JSON.parse(localStorage.getItem(key()))); } catch (e) {}
-  data.total = data.banks.reduce((a, b) => a + b, 0);
+  // Drop the sample banks and history saved by the earlier version.
+  data.history = data.history.filter(x => !x.sample);
+  if (typeof data.banks[0] === 'number') {
+    const real = data.history.length > 0;
+    data.banks = real ? data.banks.map((amount, i) => ({name: ['Maya', 'Maribank', 'GoTyme'][i], amount})).filter(b => b.amount > 0) : [];
+    if (!real) data.weekly = 0;
+  }
+  data.total = sum();
   for (const k of ['total', 'monthly', 'salary', 'expense']) $(k).querySelector('b').textContent = peso(data[k]);
   $('balance').querySelector('b').textContent = peso(data.salary - data.expense);
   $('growth').querySelector('b').textContent = '+' + data.growth + '%';
   $('svTotal').textContent = peso(data.total);
   $('weekly').textContent = peso(data.weekly);
-  data.banks.forEach((v, n) => $('bank' + n).querySelector('b').textContent = peso(v));
-  $('hist').replaceChildren(...data.history.map(({a, t}) => {
+  $('banks').replaceChildren(...data.banks.map((b, i) => {
+    const row = document.createElement('div');
+    row.className = 'bank';
+    row.innerHTML = '<button><span></span><b></b></button><button aria-label="Remove bank">✕</button>';
+    row.querySelector('span').textContent = b.name;
+    row.querySelector('b').textContent = peso(b.amount);
+    row.firstChild.onclick = () => editBank(i);
+    row.lastChild.onclick = () => removeBank(i);
+    return row;
+  }));
+  if (!data.banks.length) $('banks').innerHTML = '<p class="empty">No banks yet. Tap “+ Add bank” to add one.</p>';
+  $('hist').replaceChildren(...data.history.map(({a, t, b}) => {
     const row = document.createElement('div');
     row.className = a < 0 ? 'row out' : 'row';
     const when = new Date(t).toLocaleString('en-US', {month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'});
     row.innerHTML = `<i>${a < 0 ? '−' : '+'}</i><span>${a < 0 ? 'Withdrew' : 'Added'} Savings<small>${when}</small></span><em>${a < 0 ? '-' : '+'} ${peso(Math.abs(a))}</em>`;
+    if (b) row.querySelector('small').prepend(b + ' · ');
     return row;
   }));
   $('who').textContent = user.name;
@@ -153,17 +174,37 @@ const ask = (title, value) => {
   alert('Enter a positive number.');
   return null;
 };
-['Maya', 'Maribank', 'GoTyme'].forEach((name, i) => $('bank' + i).onclick = () => {
-  const n = ask('New ' + name + ' balance', data.banks[i]);
-  if (n === null || n === data.banks[i]) return;
-  data.history = [{a: n - data.banks[i], t: Date.now()}, ...data.history.filter(x => !x.sample)].slice(0, 100);
-  data.banks[i] = n;
-  data.total = data.banks.reduce((a, b) => a + b, 0);
+const sum = () => data.banks.reduce((s, b) => s + b.amount, 0);
+function commit(change, bank) {
+  if (change) data.history = [{a: change, t: Date.now(), b: bank}, ...data.history].slice(0, 100);
+  data.total = sum();
   localStorage.setItem(key(), JSON.stringify(data));
   render();
-});
+}
+$('addBank').onclick = () => {
+  const name = (prompt('Bank name') || '').trim().slice(0, 24);
+  if (!name) return;
+  if (data.banks.some(b => b.name.toLowerCase() === name.toLowerCase())) return alert('That bank is already listed.');
+  const amount = ask('Amount in ' + name, '');
+  if (amount === null) return;
+  data.banks.push({name, amount});
+  commit(amount, name);
+};
+function editBank(i) {
+  const b = data.banks[i], n = ask('New ' + b.name + ' balance', b.amount);
+  if (n === null || n === b.amount) return;
+  const change = n - b.amount;
+  b.amount = n;
+  commit(change, b.name);
+}
+function removeBank(i) {
+  const b = data.banks[i];
+  if (!confirm('Remove ' + b.name + '?')) return;
+  data.banks.splice(i, 1);
+  commit(-b.amount, b.name);
+}
 $('back').onclick = () => show('Home');
-$('total').onclick = () => show('Savings');
+$('pig').onclick = $('total').onclick = () => show('Savings');
 
 $('rename').onclick = () => {
   const name = (prompt('What should we call you?', user.name) || '').trim().slice(0, 20);
