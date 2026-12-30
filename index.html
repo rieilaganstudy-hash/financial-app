@@ -70,7 +70,7 @@ nav [aria-current] i::before{content:"";position:absolute;bottom:105%;left:50%;w
 <img src="savings-v2.png" alt="Savings">
 <button id="back" style="left:5.45%;top:1.63%;width:10.36%;height:5.36%;border-radius:50%"></button>
 <div id="svTotal" style="left:4.2%;top:16.1%;width:44%;height:4.6%;font-size:7.5cqw;text-align:center;color:#06208C"></div>
-<button id="weekly" style="left:52.6%;top:16.1%;width:44%;height:4.6%;font-size:7.5cqw;text-align:center;color:#06208C"></button>
+<div id="weekly" style="left:52.6%;top:16.1%;width:44%;height:4.6%;font-size:7.5cqw;text-align:center;color:#06208C"></div>
 <button id="addBank" style="left:66%;top:25%;width:28%;height:3.6%;font-size:3.5cqw;border-radius:3cqw;background:#0B57E3;color:#fff">+ Add bank</button>
 <div id="banks" style="left:5.67%;top:29.8%;width:88.77%;height:18.7%;overflow-y:auto"></div>
 <div id="hist" style="left:6.11%;top:58.78%;width:87.90%;height:25.54%;overflow-y:auto"></div>
@@ -91,6 +91,14 @@ const peso = n => (n < 0 ? '-₱' : '₱') + Math.abs(n).toLocaleString('en-PH',
 // Keeps amounts saved by the earlier login version.
 const key = () => user.id ? 'data:' + user.id : 'data';
 
+// Net savings from Sunday 12:00 AM up to the end of Saturday.
+function weekTotal(history, now) {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+  const cents = history.reduce((s, x) => new Date(x.t) >= start && new Date(x.t) < end ? s + Math.round(x.a * 100) : s, 0);
+  return cents / 100;
+}
+
 function render() {
   $('splash').hidden = ready;
   $('login').hidden = !ready || !!(user && user.name);
@@ -110,7 +118,7 @@ function render() {
   $('balance').querySelector('b').textContent = peso(data.salary - data.expense);
   $('growth').querySelector('b').textContent = '+' + data.growth + '%';
   $('svTotal').textContent = peso(data.total);
-  $('weekly').textContent = peso(data.weekly);
+  $('weekly').textContent = peso(weekTotal(data.history, new Date()));
   $('banks').replaceChildren(...data.banks.map((b, i) => {
     const row = document.createElement('div');
     row.className = 'bank';
@@ -156,7 +164,7 @@ $('login').onsubmit = e => {
   if (name) { saveName(name); show('Home'); }
 };
 
-['monthly', 'expense', 'salary', 'growth', 'weekly'].forEach(k => $(k).onclick = () => {
+['monthly', 'expense', 'salary', 'growth'].forEach(k => $(k).onclick = () => {
   const input = prompt('New amount', data[k] || '');
   if (input === null) return;
   const n = Number(input.replace(/,/g, ''));
@@ -176,7 +184,7 @@ const ask = (title, value) => {
 };
 const sum = () => data.banks.reduce((s, b) => s + b.amount, 0);
 function commit(change, bank) {
-  if (change) data.history = [{a: change, t: Date.now(), b: bank}, ...data.history].slice(0, 100);
+  if (change) data.history = [{a: change, t: Date.now(), b: bank}, ...data.history].slice(0, 1000);
   data.total = sum();
   localStorage.setItem(key(), JSON.stringify(data));
   render();
@@ -212,6 +220,7 @@ $('rename').onclick = () => {
 };
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.textContent));
 
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 show('Home'); render();
 setTimeout(() => { ready = true; render(); }, 2500);
 </script></body></html>
