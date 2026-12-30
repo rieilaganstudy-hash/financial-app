@@ -56,8 +56,8 @@ nav [aria-current] i::before{content:"";position:absolute;bottom:105%;left:50%;w
 <img src="home.png" alt="Savings dashboard">
 <button id="pig" aria-label="Open savings" style="left:4%;top:18%;width:29%;height:17%;background:none"></button>
 <button id="total" aria-label="Edit total" style="left:33.68%;top:25.47%;width:60.27%;height:6.23%;font-size:11cqw;color:#fff"><b></b></button>
-<button id="growth" aria-label="Edit growth" style="left:82.31%;top:19.85%;width:11.07%;height:2.87%;font-size:3.8cqw;color:#fff"><b></b></button>
-<button id="monthly" aria-label="Edit monthly" style="left:19.52%;top:44.84%;width:28.77%;height:3.30%;font-size:4.6cqw;color:#06297A"><b></b></button>
+<button id="growth" aria-label="Open savings" style="left:82.31%;top:19.85%;width:11.07%;height:2.87%;font-size:3.8cqw;color:#fff"><b></b></button>
+<button id="monthly" aria-label="Open savings" style="left:19.52%;top:44.84%;width:28.77%;height:3.30%;font-size:4.6cqw;color:#06297A"><b></b></button>
 <button id="expense" aria-label="Edit expense" style="left:66.55%;top:44.84%;width:28.77%;height:3.30%;font-size:4.6cqw;color:#06297A"><b></b></button>
 <button id="salary" aria-label="Edit salary" style="left:20.66%;top:59.87%;width:28.20%;height:3.24%;font-size:4.6cqw;color:#06297A"><b></b></button>
 <div id="balance" style="left:67.01%;top:59.99%;width:29.22%;height:3.24%;font-size:4.6cqw;color:#0B73F0"><b></b></div>
@@ -104,8 +104,14 @@ function render() {
   $('login').hidden = !ready || !!(user && user.name);
   $('app').hidden = !ready || !(user && user.name);
   if (!user || !user.name) return;
-  data = {total: 12500, monthly: 2500, salary: 8000, expense: 3200, growth: 8, weekly: 0, banks: [], history: []};
+  data = {total: 0, monthly: 0, salary: 0, expense: 0, growth: 0, weekly: 0, banks: [], history: []};
   try { Object.assign(data, JSON.parse(localStorage.getItem(key()))); } catch (e) {}
+  // Clear sample salary and expense saved by the earlier version (once).
+  if (!data.clean) {
+    if (data.salary === 8000) data.salary = 0;
+    if (data.expense === 3200) data.expense = 0;
+    data.clean = true;
+  }
   // Drop the sample banks and history saved by the earlier version.
   data.history = data.history.filter(x => !x.sample);
   if (typeof data.banks[0] === 'number') {
@@ -114,9 +120,14 @@ function render() {
     if (!real) data.weekly = 0;
   }
   data.total = sum();
+  const now = new Date();
+  const month = data.history.filter(x => { const d = new Date(x.t); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
+  data.monthly = month.reduce((s, x) => s + Math.round(x.a * 100), 0) / 100;
+  const before = data.total - data.monthly;
+  data.growth = before > 0 ? Math.round(data.monthly / before * 100) : 0;
   for (const k of ['total', 'monthly', 'salary', 'expense']) $(k).querySelector('b').textContent = peso(data[k]);
   $('balance').querySelector('b').textContent = peso(data.salary - data.expense);
-  $('growth').querySelector('b').textContent = '+' + data.growth + '%';
+  $('growth').querySelector('b').textContent = (data.growth > 0 ? '+' : '') + data.growth + '%';
   $('svTotal').textContent = peso(data.total);
   $('weekly').textContent = peso(weekTotal(data.history, new Date()));
   $('banks').replaceChildren(...data.banks.map((b, i) => {
@@ -164,7 +175,7 @@ $('login').onsubmit = e => {
   if (name) { saveName(name); show('Home'); }
 };
 
-['monthly', 'expense', 'salary', 'growth'].forEach(k => $(k).onclick = () => {
+['expense', 'salary'].forEach(k => $(k).onclick = () => {
   const input = prompt('New amount', data[k] || '');
   if (input === null) return;
   const n = Number(input.replace(/,/g, ''));
@@ -212,7 +223,7 @@ function removeBank(i) {
   commit(-b.amount, b.name);
 }
 $('back').onclick = () => show('Home');
-$('pig').onclick = $('total').onclick = () => show('Savings');
+$('monthly').onclick = $('growth').onclick = $('pig').onclick = $('total').onclick = () => show('Savings');
 
 $('rename').onclick = () => {
   const name = (prompt('What should we call you?', user.name) || '').trim().slice(0, 20);
