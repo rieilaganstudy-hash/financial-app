@@ -18,11 +18,18 @@ button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
 #app{min-height:100dvh;background:#8fb8ff;display:flex;justify-content:center;align-items:center}
 #screen{position:relative;width:min(100vw,calc(100dvh*876/1637));aspect-ratio:876/1637;container-type:inline-size}
 #screen>img{width:100%;height:100%;display:block}
-#screen>button,#screen>div,nav button,#panel{position:absolute;padding:0;white-space:nowrap}
+#screen>button,#screen>div,#panel{position:absolute;padding:0;white-space:nowrap}
 #screen b{font-weight:800}
 .hot{color:transparent;border-radius:30%}
 #panel{background:#fff;border-radius:18px;padding:24px;white-space:normal;display:flex;flex-direction:column;justify-content:center;gap:16px}
 #info{white-space:pre-line;line-height:2}
+nav{position:absolute;left:2%;right:2%;bottom:1.5%;display:flex;align-items:flex-end}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1cqw;padding:0;color:#06297A}
+nav i{position:relative;display:grid;place-items:center;width:13cqw;height:13cqw;border-radius:50%;background:#BBD3FF}
+nav svg{width:60%;height:60%;fill:currentColor}
+nav span{font-size:3.5cqw;font-weight:700;height:5cqw}
+nav [aria-current] i{width:19cqw;height:19cqw;background:#06369E;color:#fff;border:1cqw solid #fff;box-shadow:0 1cqw 3cqw #06297a66}
+nav [aria-current] i::before{content:"";position:absolute;bottom:105%;left:50%;width:1.3cqw;height:4.5cqw;border-radius:1cqw;background:#FFC857;box-shadow:-5cqw 1.2cqw #FFC857,5cqw 1.2cqw #FFC857}
 </style></head><body>
 <div id="splash"><img src="splash.png" alt="Plan, save, achieve"></div>
 
@@ -41,17 +48,16 @@ button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
 <button id="expense" aria-label="Edit expense" style="left:66.55%;top:44.84%;width:28.77%;height:3.30%;font-size:4.6cqw;color:#06297A"><b></b></button>
 <button id="salary" aria-label="Edit salary" style="left:20.66%;top:59.87%;width:28.20%;height:3.24%;font-size:4.6cqw;color:#06297A"><b></b></button>
 <div id="balance" style="left:67.01%;top:59.99%;width:29.22%;height:3.24%;font-size:4.6cqw;color:#0B73F0"><b></b></div>
-<button class="hot" id="bell" aria-label="Notifications" style="left:84.82%;top:4.09%;width:9.70%;height:5.50%"></button>
 <div style="left:65.98%;top:41.66%;width:28.54%;font-size:3.4cqw;font-weight:700;line-height:1.25;text-align:left">Weekly Expense</div>
 <div style="left:21.23%;top:56.87%;width:26.26%;font-size:3.4cqw;font-weight:700;line-height:1.25;text-align:left">Weekly Salary</div>
 <div style="left:67.47%;top:55.77%;width:27.40%;font-size:3.4cqw;font-weight:700;line-height:1.25;text-align:left">Weekly Available<br>Balance</div>
 <div id="hello" style="left:27%;top:5.2%;width:56%;color:#fff;font-size:5.4cqw;font-weight:700;overflow:hidden;text-overflow:ellipsis"></div>
 <section id="panel" hidden style="left:2.63%;top:15.39%;width:94.98%;height:69.03%"><h2 id="title"></h2><p id="info"></p><p id="who"></p><button class="main" id="rename">Change name</button></section>
 <nav>
-<button class="hot" style="left:3.77%;top:86.56%;width:20.55%;height:11.30%">Home</button>
-<button class="hot" style="left:29.45%;top:87.17%;width:18.26%;height:10.08%">Savings</button>
-<button class="hot" style="left:54.57%;top:87.17%;width:18.26%;height:10.08%">Expenses</button>
-<button class="hot" style="left:78.54%;top:87.17%;width:17.12%;height:10.08%">Profile</button>
+<button><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg></i><span>Home</span></button>
+<button><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 6 0 0 1 12-5l4-2v4l2 2v4l-3 1-2 4h-3v-2H9v2H6l-1-4-3-2v-3z"/><circle cx="11" cy="4" r="2.5"/></svg></i><span>Savings</span></button>
+<button><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2zM8 7v2h8V7zm0 5v2h8v-2z"/></svg></i><span>Expenses</span></button>
+<button><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="5"/><path d="M3 22c0-12 18-12 18 0z"/></svg></i><span>Profile</span></button>
 </nav></div></div>
 
 <script>
@@ -114,7 +120,6 @@ $('rename').onclick = () => {
 };
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.textContent));
 
-$('bell').onclick = () => alert('No notifications yet.');
 show('Home'); render();
 setTimeout(() => { ready = true; render(); }, 2500);
 </script></body></html>
